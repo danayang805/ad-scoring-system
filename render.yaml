@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ad-scoring-system
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python deploy.py
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PORT
+        value: 10000

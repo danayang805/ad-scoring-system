@@ -1,0 +1,25 @@
+{
+  "name": "AI广告素材评分系统",
+  "description": "基于AI的智能广告素材评分工具，支持多素材上传和详细分析",
+  "repository": "https://github.com/your-username/ad-scoring-system",
+  "logo": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+  "keywords": ["ai", "scoring", "advertisement", "analysis", "flask"],
+  "stack": "heroku-20",
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "env": {
+    "FLASK_ENV": {
+      "description": "Flask environment",
+      "value": "production"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "free"
+    }
+  }
+}
