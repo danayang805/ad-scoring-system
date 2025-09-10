@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  ad-scoring-system:
+    build: .
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+    environment:
+      - FLASK_ENV=production
+      - PORT=8888
+    restart: unless-stopped
+    container_name: ad-scoring-system

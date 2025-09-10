@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>广告素材评分系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffffff 0%, #00bcd4 50%, #4caf50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #888888;
+            margin-top: 10px;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .step-card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .step-card:hover {
+            border-color: #3a3a3a;
+            transform: translateY(-2px);
+        }
+
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00bcd4 0%, #4caf50 100%);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #00bcd4 0%, #4caf50 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 16px;
+            font-size: 0.9rem;
+        }
+
+        .step-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .upload-area {
+            border: 2px dashed #3a3a3a;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #0f0f0f;
+        }
+
+        .upload-area:hover {
+            border-color: #00bcd4;
+            background: rgba(0, 188, 212, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #00bcd4;
+            background: rgba(0, 188, 212, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: #00bcd4;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #888888;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .description-input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 16px;
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .description-input:focus {
+            outline: none;
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+        }
+
+        .file-list {
+            margin-top: 20px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .file-icon {
+            font-size: 1.8rem;
+            margin-right: 15px;
+            color: #00bcd4;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #ffffff;
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: #888888;
+        }
+
+        .thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            gap: 8px;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #00bcd4 0%, #4caf50 100%);
+            color: #ffffff;
+            width: 100%;
+            justify-content: center;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #7877c6;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .overall-score {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00bcd4 0%, #4caf50 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 1.1rem;
+            color: #888888;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-item {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .score-item h4 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .score-reason {
+            font-size: 0.9rem;
+            color: #888888;
+            line-height: 1.4;
+        }
+
+        .recommendations {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .recommendations h3 {
+            margin-bottom: 16px;
+            color: #00bcd4;
+            font-weight: 600;
+        }
+
+        .recommendations ul {
+            list-style: none;
+        }
+
+        .recommendations li {
+            padding: 8px 0;
+            color: #ffffff;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .recommendations li:last-child {
+            border-bottom: none;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .alert-success {
+            background: #1a1a1a;
+            border: 1px solid #00bcd4;
+            color: #ffffff;
+        }
+
+        .alert-error {
+            background: #1a1a1a;
+            border: 1px solid #f44336;
+            color: #ffffff;
+        }
+
+        .material-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .material-result-item {
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .material-result-item:hover {
+            border-color: #00bcd4;
+            transform: translateY(-2px);
+        }
+
+        .material-thumbnail {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .material-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .material-score {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .material-score:hover {
+            transform: scale(1.1);
+        }
+
+        .material-score-label {
+            font-size: 0.75rem;
+            color: #888888;
+        }
+
+        /* 浮层样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            flex: 1;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #888888;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #ffffff;
+        }
+
+        .modal-thumbnail {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modal-score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .modal-score-item {
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            padding: 16px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .modal-score-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .modal-score-name {
+            font-size: 0.9rem;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .modal-score-reason {
+            font-size: 0.8rem;
+            color: #888888;
+            line-height: 1.3;
+        }
+
+        .modal-recommendations {
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .modal-recommendations h4 {
+            color: #00bcd4;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .modal-recommendations ul {
+            list-style: none;
+        }
+
+        .modal-recommendations li {
+            padding: 6px 0;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+
+            .step-card {
+                padding: 20px;
+            }
+
+            .material-results {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .modal-content {
+                padding: 24px;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> 广告素材评分系统</h1>
+            <p>智能分析广告素材，提供专业评分和优化建议</p>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="steps-container">
+            <!-- 步骤1: 上传衡量标准 -->
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">上传衡量标准</div>
+                </div>
+                
+                <div class="upload-area" onclick="document.getElementById('criteriaFile').click()">
+                    <i class="fas fa-file-upload upload-icon"></i>
+                    <div class="upload-text">点击或拖拽上传标准文档</div>
+                    <div class="upload-hint">支持 TXT, PDF, DOC, DOCX 格式</div>
+                </div>
+                <input type="file" id="criteriaFile" class="file-input" accept=".txt,.pdf,.doc,.docx">
+                <textarea class="description-input" placeholder="请描述衡量标准的具体要求..."></textarea>
+                
+                <div id="criteriaList" class="file-list"></div>
+            </div>
+
+            <!-- 步骤2: 上传广告素材 -->
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">上传广告素材</div>
+                </div>
+                
+                <div class="upload-area" onclick="document.getElementById('materialFile').click()">
+                    <i class="fas fa-images upload-icon"></i>
+                    <div class="upload-text">点击或拖拽上传素材文件</div>
+                    <div class="upload-hint">支持图片、视频、文档等格式</div>
+                </div>
+                <input type="file" id="materialFile" class="file-input" accept=".png,.jpg,.jpeg,.gif,.mp4,.avi,.mov,.txt,.pdf,.doc,.docx" multiple>
+                <textarea class="description-input" placeholder="请描述素材的用途和特点..."></textarea>
+                
+                <div id="materialsList" class="file-list"></div>
+            </div>
+
+            <!-- 步骤3: 开始分析 -->
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">开始分析</div>
+                </div>
+                
+                <div style="text-align: center; padding: 20px;">
+                    <p style="margin-bottom: 20px; color: #888888;">
+                        上传完成后，点击下方按钮开始智能分析
+                    </p>
+                    <button id="analyzeBtn" class="btn btn-analyze" onclick="startAnalysis()">
+                        <i class="fas fa-brain"></i>
+                        开始智能评分
+                    </button>
+                </div>
+                
+                <div id="analysisLoading" class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>正在分析素材，请稍候...</p>
+                </div>
+            </div>
+
+            <!-- 步骤4: 查看结果 -->
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-number">4</div>
+                    <div class="step-title">评分结果</div>
+                </div>
+                
+                <div id="resultsPreview" style="text-align: center; padding: 40px; opacity: 0.6;">
+                    <i class="fas fa-chart-bar" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                    <h3>等待分析完成</h3>
+                    <p>完成分析后，这里将显示所有素材的评分结果</p>
+                </div>
+                
+                <div id="materialResults" class="material-results" style="display: none;">
+                    <!-- 动态生成素材评分结果 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 详细结果展示 -->
+        <div id="detailedResults" class="results-section">
+            <div class="results-header">
+                <div id="overallScore" class="overall-score">0.0</div>
+                <div class="score-label">综合评分</div>
+            </div>
+
+            <div id="scoreGrid" class="score-grid">
+                <!-- 动态生成评分项 -->
+            </div>
+
+            <div class="recommendations">
+                <h3><i class="fas fa-lightbulb"></i> 优化建议</h3>
+                <ul id="recommendationsList">
+                    <!-- 动态生成建议列表 -->
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化上传功能
+        setupUpload('criteriaFile', '/api/upload-criteria', 'criteriaList');
+        setupUpload('materialFile', '/api/upload-material', 'materialsList');
+
+        function setupUpload(fileInputId, endpoint, listId) {
+            const fileInput = document.getElementById(fileInputId);
+            const uploadArea = fileInput.parentElement.querySelector('.upload-area');
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    if (endpoint.includes('material') && e.target.files.length > 1) {
+                        // 多文件上传
+                        Array.from(e.target.files).forEach(file => {
+                            uploadFile(file, endpoint, listId);
+                        });
+                    } else {
+                        uploadFile(e.target.files[0], endpoint, listId);
+                    }
+                }
+            });
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    if (endpoint.includes('material') && files.length > 1) {
+                        // 多文件拖拽上传
+                        Array.from(files).forEach(file => {
+                            uploadFile(file, endpoint, listId);
+                        });
+                    } else {
+                        uploadFile(files[0], endpoint, listId);
+                    }
+                }
+            });
+        }
+
+        function uploadFile(file, endpoint, listId) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            // 获取描述信息
+            const description = file.parentElement?.querySelector('.description-input')?.value || '';
+            if (description) {
+                formData.append('description', description);
+            }
+
+            fetch(endpoint, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', data.message);
+                    addFileToList(data, listId);
+                } else {
+                    showAlert('error', data.error);
+                }
+            })
+            .catch(error => {
+                showAlert('error', '上传失败: ' + error.message);
+            });
+        }
+
+        function addFileToList(fileData, listId) {
+            const list = document.getElementById(listId);
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            
+            let iconClass = 'fas fa-file';
+            let thumbnail = '';
+            
+            if (fileData.type === 'image') {
+                iconClass = 'fas fa-image';
+                thumbnail = `<img src="/uploads/materials/${fileData.file_id}_${fileData.filename}" class="thumbnail" alt="${fileData.filename}">`;
+            } else if (fileData.type === 'video') {
+                iconClass = 'fas fa-video';
+            } else if (fileData.type === 'document') {
+                iconClass = 'fas fa-file-text';
+            }
+            
+            fileItem.innerHTML = `
+                ${thumbnail || `<i class="${iconClass} file-icon"></i>`}
+                <div class="file-info">
+                    <div class="file-name">${fileData.filename}</div>
+                    <div class="file-size">上传成功</div>
+                </div>
+            `;
+            
+            list.appendChild(fileItem);
+        }
+
+        function startAnalysis() {
+            document.getElementById('analysisLoading').style.display = 'block';
+            document.getElementById('analyzeBtn').disabled = true;
+
+            // 分析所有素材
+            fetch('/api/analyze-all-materials', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('analysisLoading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+                
+                if (data.success) {
+                    showAlert('success', data.message);
+                    displayMaterialResults(data.results);
+                } else {
+                    showAlert('error', data.error);
+                }
+            })
+            .catch(error => {
+                document.getElementById('analysisLoading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+                showAlert('error', '分析失败: ' + error.message);
+            });
+        }
+
+        function displayMaterialResults(results) {
+            // 更新步骤4预览
+            const resultsPreview = document.getElementById('resultsPreview');
+            resultsPreview.innerHTML = `
+                <i class="fas fa-check-circle" style="font-size: 3rem; margin-bottom: 15px; color: #00bcd4;"></i>
+                <h3>分析完成</h3>
+                <p>已完成 <strong>${results.length}</strong> 个素材的评分分析</p>
+                <p>点击下方缩略图查看详细评分</p>
+            `;
+            resultsPreview.style.opacity = '1';
+
+            // 显示素材结果网格
+            const materialResults = document.getElementById('materialResults');
+            materialResults.innerHTML = '';
+            
+            results.forEach(result => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'material-result-item';
+                
+                const isImage = result.material_type === 'image';
+                let thumbnailHtml = '';
+                
+                if (isImage) {
+                    thumbnailHtml = `<img src="/uploads/${result.material_path}" class="material-thumbnail" alt="${result.material_name}">`;
+                } else {
+                    const iconClass = getFileIcon(result.material_type);
+                    thumbnailHtml = `<div class="material-thumbnail" style="display: flex; align-items: center; justify-content: center; background: #0a0a0a;"><i class="${iconClass}" style="font-size: 3rem; color: #00bcd4;"></i></div>`;
+                }
+                
+                resultItem.innerHTML = `
+                    ${thumbnailHtml}
+                    <div class="material-name">${result.material_name}</div>
+                    <div class="material-score" style="color: ${getScoreColor(result.overall_score)}" onclick="showMaterialDetail(${JSON.stringify(result).replace(/"/g, '&quot;')})">${result.overall_score}/3</div>
+                    <div class="material-score-label">综合评分</div>
+                `;
+                
+                materialResults.appendChild(resultItem);
+            });
+            
+            materialResults.style.display = 'grid';
+            materialResults.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showMaterialDetail(result) {
+            // 创建浮层
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            
+            const isImage = result.material_type === 'image';
+            let thumbnailHtml = '';
+            
+            if (isImage) {
+                thumbnailHtml = `<img src="/uploads/${result.material_path}" class="modal-thumbnail" alt="${result.material_name}">`;
+            } else {
+                const iconClass = getFileIcon(result.material_type);
+                thumbnailHtml = `<div style="text-align: center; padding: 40px; background: #0a0a0a; border-radius: 8px; margin-bottom: 20px;"><i class="${iconClass}" style="font-size: 4rem; color: #00bcd4;"></i></div>`;
+            }
+            
+            let scoresHtml = '';
+            Object.entries(result.scores).forEach(([dimension, data]) => {
+                scoresHtml += `
+                    <div class="modal-score-item">
+                        <div class="modal-score-value" style="color: ${getScoreColor(data.score)}">${data.score}/3</div>
+                        <div class="modal-score-name">${dimension}</div>
+                        <div class="modal-score-reason">${data.reason}</div>
+                    </div>
+                `;
+            });
+            
+            let recommendationsHtml = '';
+            result.recommendations.forEach(recommendation => {
+                recommendationsHtml += `<li><i class="fas fa-arrow-right" style="margin-right: 8px; color: #00bcd4;"></i>${recommendation}</li>`;
+            });
+            
+            overlay.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-title">${result.material_name}</div>
+                        <button class="modal-close" onclick="closeModal()">&times;</button>
+                    </div>
+                    
+                    ${thumbnailHtml}
+                    
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <div style="font-size: 2.5rem; font-weight: 600; color: ${getScoreColor(result.overall_score)}; margin-bottom: 8px;">${result.overall_score}/3</div>
+                        <div style="color: #888888;">综合评分</div>
+                    </div>
+                    
+                    <div class="modal-score-grid">
+                        ${scoresHtml}
+                    </div>
+                    
+                    <div class="modal-recommendations">
+                        <h4><i class="fas fa-lightbulb" style="margin-right: 8px;"></i>优化建议</h4>
+                        <ul>${recommendationsHtml}</ul>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+            
+            // 显示动画
+            setTimeout(() => {
+                overlay.classList.add('show');
+            }, 10);
+            
+            // 点击背景关闭
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal();
+                }
+            });
+        }
+
+        function closeModal() {
+            const overlay = document.querySelector('.modal-overlay');
+            if (overlay) {
+                overlay.classList.remove('show');
+                setTimeout(() => {
+                    overlay.remove();
+                }, 300);
+            }
+        }
+
+        function getFileIcon(type) {
+            switch(type) {
+                case 'image': return 'fas fa-image';
+                case 'video': return 'fas fa-video';
+                case 'document': return 'fas fa-file-text';
+                default: return 'fas fa-file';
+            }
+        }
+
+        function getScoreColor(score) {
+            if (score >= 2.5) return '#4caf50';
+            if (score >= 1.5) return '#00bcd4';
+            return '#888888';
+        }
+
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+            
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

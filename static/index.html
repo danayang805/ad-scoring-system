@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI视频制作工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            color: #ddd;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .file-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        .file-name {
+            flex: 1;
+            color: #333;
+        }
+
+        .remove-file {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .text-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-area:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .char-counter {
+            text-align: right;
+            margin-top: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .create-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .create-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-section {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .steps-list {
+            list-style: none;
+        }
+
+        .step-item {
+            padding: 8px 0;
+            color: #666;
+        }
+
+        .step-item.completed {
+            color: #28a745;
+        }
+
+        .step-item.active {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .video-player {
+            width: 100%;
+            max-width: 800px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+
+        .new-video-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 AI视频制作工具</h1>
+            <p>智能Agent驱动的广告视频素材制作平台</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 图片上传区域 -->
+            <div class="upload-section">
+                <h2 class="section-title">📸 上传图片 (1-10张)</h2>
+                <div class="upload-area" id="imageUploadArea">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">
+                        点击或拖拽图片到这里<br>
+                        <small>支持 JPG, PNG, GIF 格式</small>
+                    </div>
+                    <input type="file" id="imageInput" class="file-input" multiple accept="image/*">
+                </div>
+                <div class="file-list" id="imageList"></div>
+            </div>
+
+            <!-- 文本描述区域 -->
+            <div class="upload-section">
+                <h2 class="section-title">📝 文本描述 (100-200字)</h2>
+                <textarea 
+                    class="text-area" 
+                    id="textDescription" 
+                    placeholder="请输入您的广告文案描述，包括产品特点、目标受众、想要传达的情感等..."
+                ></textarea>
+                <div class="char-counter" id="charCounter">0 / 200</div>
+            </div>
+
+            <!-- 音频上传区域 -->
+            <div class="upload-section">
+                <h2 class="section-title">🎵 上传音频 (可选，最多10个)</h2>
+                <div class="upload-area" id="audioUploadArea">
+                    <div class="upload-icon">🎵</div>
+                    <div class="upload-text">
+                        点击或拖拽音频文件到这里<br>
+                        <small>支持 MP3, WAV, M4A 格式</small>
+                    </div>
+                    <input type="file" id="audioInput" class="file-input" multiple accept="audio/*">
+                </div>
+                <div class="file-list" id="audioList"></div>
+            </div>
+
+            <!-- 创建按钮 -->
+            <button class="create-btn" id="createBtn">🚀 开始创建视频</button>
+
+            <!-- 进度显示区域 -->
+            <div class="progress-section" id="progressSection">
+                <h3>🔄 视频创建中...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">准备开始...</div>
+                <ul class="steps-list" id="stepsList">
+                    <li class="step-item" id="step-image">📸 图片处理</li>
+                    <li class="step-item" id="step-text">📝 文本分析</li>
+                    <li class="step-item" id="step-audio">🎵 音频处理</li>
+                    <li class="step-item" id="step-compose">🎬 视频合成</li>
+                    <li class="step-item" id="step-effects">✨ 特效处理</li>
+                </ul>
+            </div>
+
+            <!-- 结果显示区域 -->
+            <div class="result-section" id="resultSection">
+                <h3>🎉 视频创建完成！</h3>
+                <video class="video-player" id="resultVideo" controls></video>
+                <div>
+                    <button class="download-btn" id="downloadBtn">📥 下载视频</button>
+                    <button class="new-video-btn" id="newVideoBtn">🆕 创建新视频</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class VideoCreator {
+            constructor() {
+                this.images = [];
+                this.audioFiles = [];
+                this.currentTaskId = null;
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                // 图片上传
+                const imageUploadArea = document.getElementById('imageUploadArea');
+                const imageInput = document.getElementById('imageInput');
+                
+                imageUploadArea.addEventListener('click', () => imageInput.click());
+                imageInput.addEventListener('change', (e) => this.handleImageUpload(e.target.files));
+                
+                // 拖拽上传
+                imageUploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    imageUploadArea.classList.add('dragover');
+                });
+                
+                imageUploadArea.addEventListener('dragleave', () => {
+                    imageUploadArea.classList.remove('dragover');
+                });
+                
+                imageUploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    imageUploadArea.classList.remove('dragover');
+                    this.handleImageUpload(e.dataTransfer.files);
+                });
+
+                // 音频上传
+                const audioUploadArea = document.getElementById('audioUploadArea');
+                const audioInput = document.getElementById('audioInput');
+                
+                audioUploadArea.addEventListener('click', () => audioInput.click());
+                audioInput.addEventListener('change', (e) => this.handleAudioUpload(e.target.files));
+                
+                // 音频拖拽上传
+                audioUploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    audioUploadArea.classList.add('dragover');
+                });
+                
+                audioUploadArea.addEventListener('dragleave', () => {
+                    audioUploadArea.classList.remove('dragover');
+                });
+                
+                audioUploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    audioUploadArea.classList.remove('dragover');
+                    this.handleAudioUpload(e.dataTransfer.files);
+                });
+
+                // 文本计数器
+                const textArea = document.getElementById('textDescription');
+                const charCounter = document.getElementById('charCounter');
+                
+                textArea.addEventListener('input', () => {
+                    const length = textArea.value.length;
+                    charCounter.textContent = `${length} / 200`;
+                    charCounter.style.color = length >= 100 && length <= 200 ? '#28a745' : '#dc3545';
+                });
+
+                // 创建按钮
+                document.getElementById('createBtn').addEventListener('click', () => this.createVideo());
+                
+                // 下载和新建按钮
+                document.getElementById('downloadBtn').addEventListener('click', () => this.downloadVideo());
+                document.getElementById('newVideoBtn').addEventListener('click', () => this.resetForm());
+            }
+
+            handleImageUpload(files) {
+                const imageList = document.getElementById('imageList');
+                
+                Array.from(files).forEach(file => {
+                    if (this.images.length >= 10) {
+                        alert('最多只能上传10张图片');
+                        return;
+                    }
+                    
+                    if (file.type.startsWith('image/')) {
+                        this.images.push(file);
+                        this.displayImageFile(file, imageList);
+                    }
+                });
+                
+                this.updateCreateButton();
+            }
+
+            handleAudioUpload(files) {
+                const audioList = document.getElementById('audioList');
+                
+                Array.from(files).forEach(file => {
+                    if (this.audioFiles.length >= 10) {
+                        alert('最多只能上传10个音频文件');
+                        return;
+                    }
+                    
+                    if (file.type.startsWith('audio/')) {
+                        this.audioFiles.push(file);
+                        this.displayAudioFile(file, audioList);
+                    }
+                });
+            }
+
+            displayImageFile(file, container) {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                
+                const fileName = document.createElement('span');
+                fileName.className = 'file-name';
+                fileName.textContent = file.name;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-file';
+                removeBtn.textContent = '删除';
+                removeBtn.onclick = () => {
+                    const index = this.images.indexOf(file);
+                    if (index > -1) {
+                        this.images.splice(index, 1);
+                        fileItem.remove();
+                        this.updateCreateButton();
+                    }
+                };
+                
+                fileItem.appendChild(img);
+                fileItem.appendChild(fileName);
+                fileItem.appendChild(removeBtn);
+                container.appendChild(fileItem);
+            }
+
+            displayAudioFile(file, container) {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                
+                const icon = document.createElement('div');
+                icon.innerHTML = '🎵';
+                icon.style.fontSize = '30px';
+                icon.style.marginRight = '10px';
+                
+                const fileName = document.createElement('span');
+                fileName.className = 'file-name';
+                fileName.textContent = file.name;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-file';
+                removeBtn.textContent = '删除';
+                removeBtn.onclick = () => {
+                    const index = this.audioFiles.indexOf(file);
+                    if (index > -1) {
+                        this.audioFiles.splice(index, 1);
+                        fileItem.remove();
+                    }
+                };
+                
+                fileItem.appendChild(icon);
+                fileItem.appendChild(fileName);
+                fileItem.appendChild(removeBtn);
+                container.appendChild(fileItem);
+            }
+
+            updateCreateButton() {
+                const createBtn = document.getElementById('createBtn');
+                const textDescription = document.getElementById('textDescription').value;
+                
+                const hasImages = this.images.length >= 1 && this.images.length <= 10;
+                const hasValidText = textDescription.length >= 100 && textDescription.length <= 200;
+                
+                createBtn.disabled = !(hasImages && hasValidText);
+            }
+
+            async createVideo() {
+                const textDescription = document.getElementById('textDescription').value;
+                
+                // 验证输入
+                if (this.images.length < 1 || this.images.length > 10) {
+                    alert('请上传1-10张图片');
+                    return;
+                }
+                
+                if (textDescription.length < 100 || textDescription.length > 200) {
+                    alert('文本描述必须在100-200字之间');
+                    return;
+                }
+
+                // 显示进度区域
+                document.getElementById('progressSection').style.display = 'block';
+                document.getElementById('createBtn').disabled = true;
+
+                // 准备表单数据
+                const formData = new FormData();
+                
+                this.images.forEach(image => {
+                    formData.append('images', image);
+                });
+                
+                formData.append('text_description', textDescription);
+                
+                this.audioFiles.forEach(audio => {
+                    formData.append('audio_files', audio);
+                });
+
+                try {
+                    // 发送创建请求
+                    const response = await fetch('/create-video', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        this.currentTaskId = result.task_id;
+                        this.pollProgress();
+                    } else {
+                        throw new Error(result.detail || '创建视频失败');
+                    }
+                    
+                } catch (error) {
+                    alert('创建视频失败: ' + error.message);
+                    this.resetProgress();
+                }
+            }
+
+            async pollProgress() {
+                if (!this.currentTaskId) return;
+                
+                try {
+                    const response = await fetch(`/video-status/${this.currentTaskId}`);
+                    const status = await response.json();
+                    
+                    this.updateProgress(status);
+                    
+                    if (status.status === 'completed') {
+                        this.showResult(status.video_url);
+                    } else if (status.status === 'failed') {
+                        throw new Error(status.error || '视频创建失败');
+                    } else {
+                        // 继续轮询
+                        setTimeout(() => this.pollProgress(), 2000);
+                    }
+                    
+                } catch (error) {
+                    alert('获取进度失败: ' + error.message);
+                    this.resetProgress();
+                }
+            }
+
+            updateProgress(status) {
+                const progressFill = document.getElementById('progressFill');
+                const progressText = document.getElementById('progressText');
+                
+                progressFill.style.width = status.progress + '%';
+                progressText.textContent = status.message || `进度: ${status.progress}%`;
+                
+                // 更新步骤状态
+                if (status.steps) {
+                    status.steps.forEach(step => {
+                        const stepElement = document.getElementById(`step-${step.step_name.toLowerCase()}`);
+                        if (stepElement) {
+                            stepElement.className = 'step-item';
+                            if (step.status === 'completed') {
+                                stepElement.classList.add('completed');
+                            } else if (step.status === 'processing') {
+                                stepElement.classList.add('active');
+                            }
+                        }
+                    });
+                }
+            }
+
+            showResult(videoUrl) {
+                document.getElementById('progressSection').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'block';
+                
+                const video = document.getElementById('resultVideo');
+                video.src = videoUrl;
+            }
+
+            downloadVideo() {
+                if (this.currentTaskId) {
+                    window.open(`/download-video/${this.currentTaskId}`, '_blank');
+                }
+            }
+
+            resetForm() {
+                // 重置所有状态
+                this.images = [];
+                this.audioFiles = [];
+                this.currentTaskId = null;
+                
+                // 清空界面
+                document.getElementById('imageList').innerHTML = '';
+                document.getElementById('audioList').innerHTML = '';
+                document.getElementById('textDescription').value = '';
+                document.getElementById('charCounter').textContent = '0 / 200';
+                
+                // 隐藏进度和结果区域
+                document.getElementById('progressSection').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'none';
+                
+                // 重置按钮状态
+                document.getElementById('createBtn').disabled = true;
+                
+                this.resetProgress();
+            }
+
+            resetProgress() {
+                document.getElementById('progressFill').style.width = '0%';
+                document.getElementById('progressText').textContent = '准备开始...';
+                document.getElementById('createBtn').disabled = false;
+                
+                // 重置步骤状态
+                const steps = document.querySelectorAll('.step-item');
+                steps.forEach(step => {
+                    step.className = 'step-item';
+                });
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            new VideoCreator();
+        });
+    </script>
+</body>
+</html>
